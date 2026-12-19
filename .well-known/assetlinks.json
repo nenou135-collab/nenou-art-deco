@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.nenou135_collab.twa",
+        "sha256_cert_fingerprints": ["25:1F:4F:51:1F:10:16:A0:C9:E5:62:65:65:99:AA:C6:63:37:AA:91:18:CC:80:73:90:21:15:A4:BA:EB:97:86"]
+      }
+    }]
