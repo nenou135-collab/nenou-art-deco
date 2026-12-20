@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <link rel="manifest" href="manifest.json" />
+  <title data-i18n="title">حاسبة الأسقف - نينو آرت ديكو</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+    select, input, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #06121e;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .stat {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat .k { color: var(--muted); font-size: 0.85rem; }
+    .stat .v { font-size: 1.25rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .stat .sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .note { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1 data-i18n="heading">حاسبة الأسقف - نينو آرت ديكو</h1>
+      <label style="flex-direction:row;align-items:center;gap:8px;margin:0;">
+        <span data-i18n="langLabel">اللغة</span>
+        <select id="langSelect" aria-label="Language">
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <label>
+          <span data-i18n="length">الطول (متر)</span>
+          <input type="number" id="lengthM" step="0.01" min="0.1" value="5.0" />
+        </label>
+        <label>
+          <span data-i18n="width">العرض (متر)</span>
+          <input type="number" id="widthM" step="0.01" min="0.1" value="4.0" />
+        </label>
+        <label>
+          <span data-i18n="furringSpacing">تباعد Furring (متر)</span>
+          <input type="number" id="furringSpacing" step="0.05" min="0.2" value="0.60" />
+        </label>
+        <label>
+          <span data-i18n="rodSpacing">تباعد Rods (متر)</span>
+          <input type="number" id="rodSpacing" step="0.05" min="0.3" value="1.20" />
+        </label>
+        <label>
+          <span data-i18n="barLength">طول القطعة القياسية (متر)</span>
+          <input type="number" id="barLength" step="0.1" min="1" value="3.0" />
+        </label>
+        <label>
+          <span data-i18n="cacheLength">طول Cache Rideau (متر)</span>
+          <input type="number" id="cacheLength" step="0.05" min="0" value="5.0" />
+        </label>
+        <label>
+          <span data-i18n="cacheDepth">عمق Cache Rideau (سم)</span>
+          <input type="number" id="cacheDepthCm" step="1" min="0" value="15" />
+        </label>
+        <label>
+          <span data-i18n="wastePct">نسبة الهدر (%)</span>
+          <input type="number" id="wastePct" step="1" min="0" max="50" value="10" />
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" id="calcBtn" data-i18n="calculate">احسب الآن</button>
+        <button type="button" id="resetBtn" data-i18n="reset">إعادة ضبط</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="results" id="resultsGrid"></div>
+      <div class="note" data-i18n="note">
+        ملاحظة: الأعداد مقربة للأعلى حسب القطع القياسية مع إضافة نسبة الهدر المحددة.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LANG_KEY = 'nenou_art_deco_lang';
+    const STATE_KEY = 'nenou_art_deco_ceiling_state';
+
+    const I18N = {
+      ar: {
+        title: 'حاسبة الأسقف - نينو آرت ديكو',
+        heading: 'حاسبة الأسقف - نينو آرت ديكو',
+        langLabel: 'اللغة',
+        length: 'الطول (متر)',
+        width: 'العرض (متر)',
+        furringSpacing: 'تباعد Furring (متر)',
+        rodSpacing: 'تباعد Rods (متر)',
+        barLength: 'طول القطعة القياسية (متر)',
+        cacheLength: 'طول Cache Rideau (متر)',
+        cacheDepth: 'عمق Cache Rideau (سم)',
+        wastePct: 'نسبة الهدر (%)',
+        calculate: 'احسب الآن',
+        reset: 'إعادة ضبط',
+        note: 'ملاحظة: الأعداد مقربة للأعلى حسب القطع القياسية مع إضافة نسبة الهدر المحددة.',
+        area: 'المساحة الإجمالية',
+        furring: 'مساطر التعليق (Furring)',
+        rods: 'نقاط / قضبان التعليق (Rods)',
+        cacheRideau: 'كاش ريدو (Cache Rideau)',
+        unitPieces: 'قطعة',
+        unitPoints: 'نقطة',
+        unitMeters: 'متر',
+        unitSqm: 'م²',
+        linesInfo: 'عدد الصفوف',
+        depthInfo: 'العمق'
+      },
+      fr: {
+        title: 'Calculateur Plafond - Nenou Art Deco',
+        heading: 'Calculateur Plafond - Nenou Art Deco',
+        langLabel: 'Langue',
+        length: 'Longueur (m)',
+        width: 'Largeur (m)',
+        furringSpacing: 'Espacement Furring (m)',
+        rodSpacing: 'Espacement Rods (m)',
+        barLength: 'Longueur barre standard (m)',
+        cacheLength: 'Longueur Cache Rideau (m)',
+        cacheDepth: 'Profondeur Cache Rideau (cm)',
+        wastePct: 'Marge de perte (%)',
+        calculate: 'Calculer',
+        reset: 'Réinitialiser',
+        note: 'Note : quantités arrondies au supérieur selon les barres standards et la marge de perte.',
+        area: 'Surface totale',
+        furring: 'Fourrures (Furring)',
+        rods: 'Suspentes / Tiges (Rods)',
+        cacheRideau: 'Cache-rideau',
+        unitPieces: 'pièces',
+        unitPoints: 'points',
+        unitMeters: 'm',
+        unitSqm: 'm²',
+        linesInfo: 'Lignes',
+        depthInfo: 'Profondeur'
+      },
+      en: {
+        title: 'Ceiling Calculator - Nenou Art Deco',
+        heading: 'Ceiling Calculator - Nenou Art Deco',
+        langLabel: 'Language',
+        length: 'Length (m)',
+        width: 'Width (m)',
+        furringSpacing: 'Furring spacing (m)',
+        rodSpacing: 'Rod spacing (m)',
+        barLength: 'Standard bar length (m)',
+        cacheLength: 'Cache Rideau length (m)',
+        cacheDepth: 'Cache Rideau depth (cm)',
+        wastePct: 'Waste margin (%)',
+        calculate: 'Calculate',
+        reset: 'Reset',
+        note: 'Note: quantities are rounded up to standard bars including the configured waste margin.',
+        area: 'Total area',
+        furring: 'Furring channels',
+        rods: 'Suspension rods / anchors',
+        cacheRideau: 'Cache Rideau',
+        unitPieces: 'pcs',
+        unitPoints: 'pts',
+        unitMeters: 'm',
+        unitSqm: 'm²',
+        linesInfo: 'Lines',
+        depthInfo: 'Depth'
+      }
+    };
+
+    const DEFAULTS = {
+      lengthM: 5.0,
+      widthM: 4.0,
+      furringSpacing: 0.60,
+      rodSpacing: 1.20,
+      barLength: 3.0,
+      cacheLength: 5.0,
+      cacheDepthCm: 15,
+      wastePct: 10
+    };
+
+    function getSavedLang() {
+      try {
+        const saved = localStorage.getItem(LANG_KEY);
+        return saved && I18N[saved] ? saved : 'ar';
+      } catch (_) {
+        return 'ar';
+      }
+    }
+
+    function getInputs() {
+      const readNum = (id, fallback) => {
+        const v = parseFloat(document.getElementById(id).value);
+        return Number.isFinite(v) && v >= 0 ? v : fallback;
+      };
+      return {
+        lengthM: Math.max(0.1, readNum('lengthM', DEFAULTS.lengthM)),
+        widthM: Math.max(0.1, readNum('widthM', DEFAULTS.widthM)),
+        furringSpacing: Math.max(0.1, readNum('furringSpacing', DEFAULTS.furringSpacing)),
+        rodSpacing: Math.max(0.2, readNum('rodSpacing', DEFAULTS.rodSpacing)),
+        barLength: Math.max(0.5, readNum('barLength', DEFAULTS.barLength)),
+        cacheLength: readNum('cacheLength', DEFAULTS.cacheLength),
+        cacheDepthCm: readNum('cacheDepthCm', DEFAULTS.cacheDepthCm),
+        wastePct: Math.min(80, readNum('wastePct', DEFAULTS.wastePct))
+      };
+    }
+
+    function saveInputs(data) {
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    function loadInputs() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (!raw) return { ...DEFAULTS };
+        return { ...DEFAULTS, ...JSON.parse(raw) };
+      } catch (_) {
+        return { ...DEFAULTS };
+      }
+    }
+
+    function computeCeiling(inp) {
+      const wasteFactor = 1 + inp.wastePct / 100;
+      const areaSqm = inp.lengthM * inp.widthM;
+
+      const furringLines = Math.floor(inp.widthM / inp.furringSpacing) + 1;
+      const furringTotalMeters = furringLines * inp.lengthM * wasteFactor;
+      const furringPieces = Math.ceil(furringTotalMeters / inp.barLength);
+
+      const rodsPerLine = Math.floor(inp.lengthM / inp.rodSpacing) + 1;
+      const rodPoints = Math.ceil(furringLines * rodsPerLine * wasteFactor);
+
+      const cacheMeters = inp.cacheLength * wasteFactor;
+      const cachePieces = inp.cacheLength > 0 ? Math.ceil(cacheMeters / inp.barLength) : 0;
+
+      return {
+        areaSqm,
+        furringLines,
+        furringTotalMeters,
+        furringPieces,
+        rodPoints,
+        cacheMeters,
+        cachePieces,
+        cacheDepthCm: inp.cacheDepthCm
+      };
+    }
+
+    function renderResults() {
+      const lang = getSavedLang();
+      const t = I18N[lang] || I18N.ar;
+      const inp = getInputs();
+      saveInputs(inp);
+      const res = computeCeiling(inp);
+
+      const cards = [
+        {
+          k: t.area,
+          v: `${res.areaSqm.toFixed(2)} ${t.unitSqm}`,
+          sub: `${inp.lengthM} × ${inp.widthM} ${t.unitMeters}`
+        },
+        {
+          k: t.furring,
+          v: `${res.furringPieces} ${t.unitPieces}`,
+          sub: `${t.linesInfo}: ${res.furringLines} | ${res.furringTotalMeters.toFixed(1)} ${t.unitMeters}`
+        },
+        {
+          k: t.rods,
+          v: `${res.rodPoints} ${t.unitPoints}`,
+          sub: `${t.unitMeters}: ${inp.rodSpacing}`
+        },
+        {
+          k: t.cacheRideau,
+          v: `${res.cachePieces} ${t.unitPieces}`,
+          sub: `${res.cacheMeters.toFixed(2)} ${t.unitMeters} | ${t.depthInfo}: ${res.cacheDepthCm} cm`
+        }
+      ];
+
+      document.getElementById('resultsGrid').innerHTML = cards.map((c) => `
+        <div class="stat">
+          <div class="k">${c.k}</div>
+          <div class="v">${c.v}</div>
+          <div class="sub">${c.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    window.refreshCeilingOutput = renderResults;
+
+    function applyTranslations(lang) {
+      const dict = I18N[lang] || I18N.ar;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.title = dict.title;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+
+      try {
+        localStorage.setItem(LANG_KEY, lang);
+      } catch (_) {}
+
+      const select = document.getElementById('langSelect');
+      if (select && select.value !== lang) select.value = lang;
+
+      renderResults();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const saved = loadInputs();
+      Object.entries(saved).forEach(([key, val]) => {
+        const el = document.getElementById(key);
+        if (el) el.value = val;
+      });
+
+      const select = document.getElementById('langSelect');
+      select.addEventListener('change', (e) => applyTranslations(e.target.value));
+
+      document.getElementById('calcBtn').addEventListener('click', renderResults);
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        Object.entries(DEFAULTS).forEach(([key, val]) => {
+          const el = document.getElementById(key);
+          if (el) el.value = val;
+        });
+        renderResults();
+      });
+
+      document.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('input', renderResults);
+      });
+
+      applyTranslations(getSavedLang());
+    });
+  </script>
+</body>
+</html>
