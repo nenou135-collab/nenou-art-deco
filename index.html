@@ -6,6 +6,12 @@
   <meta name="google" content="notranslate" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nenou Art Deco" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
   <title>حاسبة سلعة البلاكوبلاتر - Nenou Art Deco</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,7 +47,29 @@
       font-weight: 900;
       color: #f8fafc;
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      background: #11192a;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #f5b942;
+      border-color: #f5b942;
+      color: #09101f;
     }
     .grid {
       display: grid;
@@ -72,7 +100,35 @@
       outline: none;
       border-color: #f5b942;
     }
-    button {
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #11192a;
+      border: 1px solid #26354d;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .check-row input { width: 20px; height: 20px; accent-color: #f5b942; }
+    .check-row span { font-size: 14px; font-weight: 800; color: #f1f5f9; }
+    details {
+      border: 1px solid #26354d;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      background: rgba(17, 25, 42, 0.55);
+    }
+    details summary {
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 900;
+      color: #f5b942;
+      list-style: none;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details .grid { margin: 14px 0 0; }
+    button.main-btn {
       width: 100%;
       padding: 14px;
       border: none;
@@ -130,6 +186,21 @@
     .res-val.amber { color: #f5b942; }
     .res-val.sky { color: #38bdf8; }
     .res-val.purple { color: #c084fc; }
+    .res-edit {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      direction: ltr;
+      flex-shrink: 0;
+    }
+    .res-edit input {
+      width: 84px;
+      padding: 8px;
+      font-size: 16px;
+      text-align: center;
+      color: #22c55e;
+    }
+    .res-edit .unit { font-size: 13px; font-weight: 800; color: #cbd5e1; white-space: nowrap; }
     .sub-note {
       font-size: 12px;
       color: #94a3b8;
@@ -138,6 +209,50 @@
       line-height: 1.4;
       margin-top: 3px;
     }
+    .price-box {
+      margin-top: 14px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: none;
+    }
+    .price-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 800;
+      color: #e2e8f0;
+      padding: 4px 0;
+    }
+    .price-line.total {
+      font-size: 18px;
+      font-weight: 900;
+      color: #22c55e;
+      border-top: 1px solid rgba(34, 197, 94, 0.35);
+      margin-top: 6px;
+      padding-top: 10px;
+    }
+    .share-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .share-btn {
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      background: #11192a;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .share-btn.wa { background: #16a34a; border-color: #16a34a; color: #ffffff; }
     .reminder {
       margin-top: 14px;
       background: rgba(245, 185, 66, 0.08);
@@ -169,58 +284,301 @@
       text-align: center;
       display: none;
     }
+    .hidden { display: none !important; }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .lock-box { margin-top:14px; background:rgba(245,185,66,.07); border:1px solid rgba(245,185,66,.45); border-radius:14px; padding:14px; }
+    .lock-box h2 { font-size:17px; font-weight:900; color:#f5b942; margin-bottom:8px; }
+    .lock-box p { font-size:13px; color:#cbd5e1; line-height:1.7; margin-bottom:10px; }
+    .code-row { display:grid; grid-template-columns:1fr auto; gap:8px; }
+    .code-row input { text-align:center; letter-spacing:.35em; direction:ltr; }
+    .code-row button { padding:12px 18px; border:none; border-radius:12px; background:#f5b942; color:#09101f; font-family:inherit; font-weight:900; cursor:pointer; }
+    .lock-msg { font-size:13px; margin-top:8px; color:#fca5a5; display:none; }
+    .share-row { grid-template-columns:1fr 1fr 1fr; }
+    input.invalid, select.invalid { border-color:#ef4444 !important; background:rgba(239,68,68,.16) !important; box-shadow:0 0 0 2px rgba(239,68,68,.35); }
+    .install-note { text-align:center; font-size:12.5px; color:#94a3b8; font-weight:700; margin:-6px 0 14px; }
+    .reset-btn { width:100%; margin-top:10px; padding:11px; border-radius:12px; border:1px solid #334155; background:transparent; color:#cbd5e1; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
   </style>
 </head>
 <body translate="no">
   <div class="app">
     <div class="brand">NENOU ART DECO</div>
     <h1>حاسبة سلعة البلاكوبلاتر</h1>
+    <div class="install-note">Nenou Art Deco — ثبّت التطبيق في تيليفونك يخدم بلا إنترنت</div>
 
-    <div class="grid">
-      <div>
-        <label for="length">الطول (متر)</label>
-        <input type="number" id="length" step="0.01" min="0.01" value="5.50" />
-      </div>
-      <div>
-        <label for="width">العرض (متر)</label>
-        <input type="number" id="width" step="0.01" min="0.01" value="4.00" />
-      </div>
-      <div>
-        <label for="spacing">البعد بين الفورير (سم)</label>
-        <select id="spacing">
-          <option value="0.40">40 سم</option>
-          <option value="0.50">50 سم</option>
-          <option value="0.60" selected>60 سم</option>
-        </select>
-      </div>
-      <div>
-        <label for="tigeSpacing">البعد بين لي تيج (سم)</label>
-        <input type="number" id="tigeSpacing" min="60" max="110" step="5" value="80" />
-      </div>
-      <div class="full">
-        <label for="fourrureDirection">اتجاه الفورير</label>
-        <select id="fourrureDirection">
-          <option value="auto" selected>تلقائي (أقل خسارة)</option>
-          <option value="length">مع الطول</option>
-          <option value="width">مع العرض</option>
-        </select>
-      </div>
-      <div class="full">
-        <label for="cacheLen">طول كاش ريدو (متر)</label>
-        <input type="number" id="cacheLen" step="0.1" min="0" value="0" />
-      </div>
-      <div>
-        <label for="cacheHeight">ارتفاع كاش ريدو (سم)</label>
-        <input type="number" id="cacheHeight" step="1" min="0" value="30" />
-      </div>
-      <div>
-        <label for="cacheWidth">عرض كاش ريدو (سم)</label>
-        <input type="number" id="cacheWidth" step="1" min="0" value="20" />
-      </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabCeil">السقف</button>
+      <button type="button" class="tab-btn" id="tabWall">الجدار</button>
     </div>
 
-    <button id="calcBtn" type="button">احسب السلعة</button>
+    <!-- ===== السقف ===== -->
+    <section id="secCeil">
+      <div class="grid">
+        <div>
+          <label for="length">الطول (متر)</label>
+          <input type="number" id="length" step="0.01" min="0.01" value="5.50" />
+        </div>
+        <div>
+          <label for="width">العرض (متر)</label>
+          <input type="number" id="width" step="0.01" min="0.01" value="4.00" />
+        </div>
+        <div>
+          <label for="spacing">البعد بين الفورير (fourrure) (سم)</label>
+          <select id="spacing">
+            <option value="0.40">40 سم</option>
+            <option value="0.50">50 سم</option>
+            <option value="0.60" selected>60 سم</option>
+          </select>
+        </div>
+        <div>
+          <label for="tigeSpacing">البعد بين التيج (tige) (سم)</label>
+          <input type="number" id="tigeSpacing" min="60" max="110" step="5" value="80" />
+        </div>
+        <div>
+          <label for="ceilBoard">قياس البلاكة</label>
+          <select id="ceilBoard">
+            <option value="3" selected>3 × 1.2 متر</option>
+            <option value="2.4">2.4 × 1.2 متر</option>
+          </select>
+        </div>
+        <div id="ceilBoardTypeWrap">
+          <label for="ceilBoardType">نوع البلاكة</label>
+          <select id="ceilBoardType">
+            <option value="عادية" selected>عادية</option>
+            <option value="ضد الماء">ضد الماء</option>
+            <option value="ضد النار">ضد النار</option>
+          </select>
+        </div>
+        <div id="ceilBoardThickWrap">
+          <label for="ceilBoardThick">سمك البلاكة</label>
+          <select id="ceilBoardThick">
+            <option value="BA10">BA10</option>
+            <option value="BA13" selected>BA13</option>
+            <option value="BA18">BA18</option>
+          </select>
+        </div>
+        <div>
+          <label for="ceilWaste">نسبة الضياع في البلاكات (plaques) (%)</label>
+          <input type="number" id="ceilWaste" step="1" min="0" max="50" value="0" />
+        </div>
+        <div class="full">
+          <label for="fourrureDirection">اتجاه الفورير (fourrure)</label>
+          <select id="fourrureDirection">
+            <option value="auto" selected>تلقائي (أقل خسارة)</option>
+            <option value="length">مع الطول</option>
+            <option value="width">مع العرض</option>
+          </select>
+        </div>
+      </div>
+
+      <details>
+        <summary>خيارات إضافية: كاش ريدو</summary>
+        <div class="grid">
+          <div class="full">
+            <label for="cacheLen">طول كاش ريدو (متر)</label>
+            <input type="number" id="cacheLen" step="0.1" min="0" value="0" />
+          </div>
+          <div>
+            <label for="cacheHeight">ارتفاع كاش ريدو (سم)</label>
+            <input type="number" id="cacheHeight" step="1" min="0" value="30" />
+          </div>
+          <div>
+            <label for="cacheWidth">عرض كاش ريدو (سم)</label>
+            <input type="number" id="cacheWidth" step="1" min="0" value="20" />
+          </div>
+          <div class="full">
+            <label for="ceilCornerType">الزوايا: بارفوري (parfouri) ولا بوندا أرمي (bande armée)</label>
+            <select id="ceilCornerType">
+              <option value="parfouri" selected>بارفوري (parfouri) (بالقطعة)</option>
+              <option value="bande">بوندا أرمي (bande armée) (بالمتر)</option>
+            </select>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===== الجدار ===== -->
+    <section id="secWall" class="hidden">
+      <div class="grid">
+        <div>
+          <label for="wallLength">طول الجدار (متر)</label>
+          <input type="number" id="wallLength" step="0.01" min="0.01" value="4.00" />
+        </div>
+        <div>
+          <label for="wallHeight">ارتفاع الجدار (متر)</label>
+          <input type="number" id="wallHeight" step="0.01" min="0.01" value="2.70" />
+        </div>
+        <div>
+          <label for="montantSpacing">البعد بين المونطو (montant) (سم)</label>
+          <select id="montantSpacing">
+            <option value="0.40">40 سم</option>
+            <option value="0.50">50 سم</option>
+            <option value="0.60" selected>60 سم</option>
+          </select>
+        </div>
+        <div>
+          <label for="wallSides">البلاكات</label>
+          <select id="wallSides">
+            <option value="1" selected>جهة وحدة</option>
+            <option value="2">زوج جهات</option>
+          </select>
+        </div>
+        <div>
+          <label for="wallOrientation">تركيب البلاكة</label>
+          <select id="wallOrientation">
+            <option value="vertical" selected>واقفة</option>
+            <option value="horizontal">راقدة</option>
+          </select>
+        </div>
+        <div>
+          <label for="wallBoard">قياس البلاكة</label>
+          <select id="wallBoard">
+            <option value="3" selected>3 × 1.2 متر</option>
+            <option value="2.4">2.4 × 1.2 متر</option>
+          </select>
+        </div>
+        <div id="wallBoardTypeWrap">
+          <label for="wallBoardType">نوع البلاكة</label>
+          <select id="wallBoardType">
+            <option value="عادية" selected>عادية</option>
+            <option value="ضد الماء">ضد الماء</option>
+            <option value="ضد النار">ضد النار</option>
+          </select>
+        </div>
+        <div id="wallBoardThickWrap">
+          <label for="wallBoardThick">سمك البلاكة</label>
+          <select id="wallBoardThick">
+            <option value="BA10">BA10</option>
+            <option value="BA13" selected>BA13</option>
+            <option value="BA18">BA18</option>
+          </select>
+        </div>
+        <div>
+          <label for="wallWaste">نسبة الضياع في البلاكات (plaques) (%)</label>
+          <input type="number" id="wallWaste" step="1" min="0" max="50" value="0" />
+        </div>
+        <label class="check-row full" for="wallInsulation">
+          <input type="checkbox" id="wallInsulation" />
+          <span>عازل (isolant)</span>
+        </label>
+      </div>
+
+      <details>
+        <summary>خيارات إضافية: لاراي (rail)، المونطو (montant)، باب ونافذة</summary>
+        <div class="grid">
+          <div>
+            <label for="railLength">قياس لاراي (rail)</label>
+            <select id="railLength">
+              <option value="3" selected>3 متر</option>
+              <option value="4">4 متر</option>
+            </select>
+          </div>
+          <div>
+            <label for="montantLength">قياس المونطو (montant)</label>
+            <select id="montantLength">
+              <option value="3" selected>3 متر</option>
+              <option value="4">4 متر</option>
+            </select>
+          </div>
+          <div class="full">
+            <label for="railFixing">تلصيق لاراي (rail)</label>
+            <select id="railFixing">
+              <option value="cheville" selected>شوفي فراب (cheville à frappe)</option>
+              <option value="silicone">سيليكون كول (وحدة لكل 9 متر راي)</option>
+            </select>
+          </div>
+          <label class="check-row" for="hasDoor">
+            <input type="checkbox" id="hasDoor" />
+            <span>كاين باب</span>
+          </label>
+          <label class="check-row" for="hasWindow">
+            <input type="checkbox" id="hasWindow" />
+            <span>كاين نافذة</span>
+          </label>
+          <div>
+            <label for="doorWidth">عرض الباب (متر)</label>
+            <input type="number" id="doorWidth" step="0.01" min="0" value="0.90" />
+          </div>
+          <div>
+            <label for="doorHeight">ارتفاع الباب (متر)</label>
+            <input type="number" id="doorHeight" step="0.01" min="0" value="2.10" />
+          </div>
+          <div>
+            <label for="windowWidth">عرض النافذة (متر)</label>
+            <input type="number" id="windowWidth" step="0.01" min="0" value="1.20" />
+          </div>
+          <div>
+            <label for="windowHeight">ارتفاع النافذة (متر)</label>
+            <input type="number" id="windowHeight" step="0.01" min="0" value="1.20" />
+          </div>
+          <div class="full">
+            <label for="wallCornerType">الزوايا: بارفوري (parfouri) ولا بوندا أرمي (bande armée)</label>
+            <select id="wallCornerType">
+              <option value="parfouri" selected>بارفوري (parfouri) (بالقطعة)</option>
+              <option value="bande">بوندا أرمي (bande armée) (بالمتر)</option>
+            </select>
+          </div>
+          <div class="full">
+            <label for="parfouriExtra">زوايا خارجية (متر)</label>
+            <input type="number" id="parfouriExtra" step="0.1" min="0" value="0" />
+          </div>
+        </div>
+      </details>
+
+    </section>
+
+    <button id="calcBtn" class="main-btn" type="button">احسب السلعة</button>
     <div id="errBox" class="err-box"></div>
+
+    <div class="results" id="resultsBox"></div>
+
+    <div class="price-box" id="priceBox"></div>
+
+    <div class="share-row">
+      <a class="share-btn wa" id="shareWa" href="#" target="_blank" rel="noopener">شارك في واتساب</a>
+      <button class="share-btn" id="copyBtn" type="button">انسخ النتيجة</button>
+      <button class="share-btn" id="imgBtn" type="button">حمّل الصورة</button>
+    </div>
+    <div class="sub-note" style="text-align:center; margin-top:8px;">
+      تقدر تعدل أي كمية في النتيجة قبل المشاركة، والتعديل يتبعث مع النتيجة.
+    </div>
+    <button class="reset-btn" id="resetBtn" type="button">إعادة القياسات الافتراضية</button>
+
+    <div class="lock-box" id="laborBox">
+      <h2>سعر العمل</h2>
+      <div id="lockGate">
+        <p>سعر العمل مقفل بكود يومي. الكود تاع اليوم تلقاه في ستوري <span class="ltr">@nenou.art.deco</span> في تيكتوك و<span class="ltr">@nenou_art_deco</span> في إنستغرام.</p>
+        <div class="code-row">
+          <input type="text" id="dailyCode" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="----" aria-label="كود اليوم" />
+          <button type="button" id="unlockBtn">افتح</button>
+        </div>
+        <div class="lock-msg" id="lockMsg"></div>
+      </div>
+      <div id="laborFields" class="hidden">
+        <p>سعر العمل مفتوح اليوم. دخّل الأسعار تاعك، تبقى محفوظة في التيليفون.</p>
+        <div class="grid">
+          <div>
+            <label for="priceCeilSimple">سقف سامبل (دج / م²)</label>
+            <input type="number" id="priceCeilSimple" step="50" min="0" value="" placeholder="0" />
+          </div>
+          <div>
+            <label for="priceCache">كاش ريدو (دج / متر طولي)</label>
+            <input type="number" id="priceCache" step="50" min="0" value="" placeholder="0" />
+          </div>
+          <div>
+            <label for="priceWallSimple">جدار سامبل (دج / م²)</label>
+            <input type="number" id="priceWallSimple" step="50" min="0" value="" placeholder="0" />
+          </div>
+          <div>
+            <label for="priceDecor">ديكور لينيار (دج / متر طولي)</label>
+            <input type="number" id="priceDecor" step="50" min="0" value="" placeholder="0" />
+          </div>
+          <div class="full">
+            <label for="decorLength">طول الديكور (متر طولي)</label>
+            <input type="number" id="decorLength" step="0.1" min="0" value="0" />
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div class="socials">
       <a class="social-btn tt" href="https://www.tiktok.com/@nenou.art.deco" target="_blank" rel="noopener">
@@ -245,88 +603,20 @@
       </a>
     </div>
 
-    <div class="results">
-      <div class="res">
-        <span class="res-lbl">المساحة الإجمالية
-          <span class="sub-note" id="areaNote"></span>
-        </span>
-        <span class="res-val" id="areaOut">0 م²</span>
-      </div>
-
-      <div class="res">
-        <span class="res-lbl">البلاكات (120×300 سم)
-          <span class="sub-note" id="plaqueNote"></span>
-        </span>
-        <span class="res-val amber" id="plaqueOut">0</span>
-      </div>
-
-      <div class="res">
-        <span class="res-lbl">الكورنيار (3 متر)
-          <span class="sub-note" id="corniereNote"></span>
-        </span>
-        <span class="res-val amber" id="corniereOut">0</span>
-      </div>
-
-      <div class="res">
-        <span class="res-lbl">الفورير
-          <span class="sub-note" id="fourrureNote"></span>
-        </span>
-        <span class="res-val sky" id="fourrureOut">0</span>
-      </div>
-
-      <div class="res">
-        <span class="res-lbl">لي تيج
-          <span class="sub-note" id="tigesNote"></span>
-        </span>
-        <span class="res-val" id="tigesOut">0 حبة</span>
-      </div>
-
-      <div class="res">
-        <span class="res-lbl">أكسيسوار</span>
-        <span class="res-val sky" id="accOut">0 حبة</span>
-      </div>
-
-      <div class="res">
-        <span class="res-lbl">شوفي فراب</span>
-        <span class="res-val sky" id="chevilleOut">0 حبة</span>
-      </div>
-
-      <div class="res">
-        <span class="res-lbl">الفيس / البراغي (25 برغي/م²)</span>
-        <span class="res-val amber" id="visOut">0 برغي</span>
-      </div>
-
-      <div class="res">
-        <span class="res-lbl">الأوندوي (40م² ≈ 40كلغ)
-          <span class="sub-note">للسقف فقط (بدون جمع الكاش)</span>
-        </span>
-        <span class="res-val" id="enduitOut">0 كلغ</span>
-      </div>
-
-      <div class="res">
-        <span class="res-lbl">البوندا (فواصل 120 + 300 + محيط)
-          <span class="sub-note" id="bandaNote"></span>
-        </span>
-        <span class="res-val amber" id="bandaOut">0 م</span>
-      </div>
-
-      <div class="res">
-        <span class="res-lbl">بوند أرمي / بارفوري
-          <span class="sub-note" id="armeeNote">حساب مستقل للكاش ريدو</span>
-        </span>
-        <span class="res-val purple" id="armeeOut">0 م</span>
-      </div>
-    </div>
-
     <div class="reminder">
       <strong>تذكير مهم قبل البدء في العمل:</strong>
-      لا تنسَ تفقد وتجهيز اللوازم التكميلية حسب حاجة العمل: <b>البارفيكس (Parfix)</b>، <b>السيليكون</b>، <b>لاموز (La Mousse)</b>، و<b>الكابل الكهربائي</b>.
+      لا تنسَ تفقد وتجهيز اللوازم التكميلية حسب حاجة العمل: <b>البارفليكس (Parflix)</b>، <b>السيليكون</b>، <b>لاموز (La Mousse)</b>، <b>الكابل الكهربائي</b>، <b>حماية الأرضية</b> و<b>أكياس الردم</b>. ومكونات الأكسيسوار: <b>الكافالي</b>، وال<b>كرو</b> وال<b>رونديل</b> مع الباسكيل والبابيو.
+      <br />رانا نسعاو نقدمو تحسينات أكثر وتسهيلات في التطبيق، ومازال نزيدو أمور جديدة.<br />أي ملاحظة ولا اقتراح، راسلونا، رأيكم يهمنا باش نطوّرو التطبيق. بالتوفيق.
     </div>
 
     <div class="footer-mark">تصميم ومتابعة: <span>Nenou Art Deco</span></div>
   </div>
 
   <script>
+    /* ===== حسابات نقية (تتختبر وحدها) ===== */
+
+    function ceilEps(x) { return Math.ceil(x - 1e-9); }
+
     function pickBestFourrure(length, width, spacing, direction) {
       var sizes = [3.0, 4.0, 5.3];
 
@@ -350,7 +640,7 @@
         var best = null;
         for (var i = 0; i < sizes.length; i++) {
           var s = sizes[i];
-          var piecesPerLine = Math.ceil(span / s);
+          var piecesPerLine = ceilEps(span / s);
           var waste = Number((piecesPerLine * s - span).toFixed(2));
           var candidate = {
             size: s,
@@ -368,7 +658,6 @@
         return best;
       }
 
-      // اتجاه مختار يدويًا: مع الطول أو مع العرض
       if (direction === 'length') {
         return singleOption(length, width) || joinedOption(length, width);
       }
@@ -376,7 +665,6 @@
         return singleOption(width, length) || joinedOption(width, length);
       }
 
-      // تلقائي: مبدأ أقل خسارة
       var optL = singleOption(length, width);
       var optW = singleOption(width, length);
 
@@ -391,21 +679,16 @@
       return joinL.waste <= joinW.waste ? joinL : joinW;
     }
 
-    // اختيار أقرب فورير وأقل خسارة للكاش ريدو
     function pickBestCacheFourrure(span) {
       var sizes = [3.0, 4.0, 5.3];
       var validSize = sizes.find(function (s) { return s >= span; });
       if (validSize) {
-        return {
-          size: validSize,
-          count: 1,
-          waste: Number((validSize - span).toFixed(2))
-        };
+        return { size: validSize, count: 1, waste: Number((validSize - span).toFixed(2)) };
       }
       var best = null;
       for (var i = 0; i < sizes.length; i++) {
         var s = sizes[i];
-        var count = Math.ceil(span / s);
+        var count = ceilEps(span / s);
         var waste = Number((count * s - span).toFixed(2));
         var candidate = { size: s, count: count, waste: waste };
         if (!best || candidate.waste < best.waste || (candidate.waste === best.waste && candidate.count < best.count)) {
@@ -415,135 +698,708 @@
       return best;
     }
 
+    // توزيع الفورير بالقياسات، الأطول أولا (مثال: 10 حبات 4 متر + 1 حبة 3 متر)
+    function fourrureBreakdown(bestF, cacheF) {
+      var bySize = {};
+      bySize[bestF.size] = (bySize[bestF.size] || 0) + bestF.totalBars;
+      if (cacheF) bySize[cacheF.size] = (bySize[cacheF.size] || 0) + cacheF.count;
+      return Object.keys(bySize).map(Number).sort(function (a, b) { return b - a; })
+        .map(function (size) { return { size: size, count: bySize[size] }; });
+    }
+    function breakdownText(parts) {
+      return parts.map(function (part) {
+        var sizeTxt = Number.isInteger(part.size) ? String(part.size) : part.size.toFixed(1);
+        return part.count + (part.count === 1 ? ' حبة ' : ' حبات ') + sizeTxt + ' متر';
+      }).join(' + ');
+    }
+
+    // السقف: نفس قواعد أحمد، قياس البلاكة اختياري (3 ولا 2.4 × 1.2)
+    function calcCeiling(o) {
+      var L = o.length, W = o.width;
+      var boardLen = o.boardLen || 3;
+      var boardArea = boardLen * 1.2;
+      var wastePct = Math.max(0, o.wastePct || 0);
+      var ceilingArea = L * W;
+      var perimeter = 2 * (L + W);
+      var hasCache = o.cacheLen > 0;
+
+      var cacheArea = hasCache ? o.cacheLen * (o.cacheHeight + o.cacheWidth) : 0;
+      var cachePlaques = cacheArea > 0 ? ceilEps(cacheArea / boardArea) : 0;
+      var basePlaques = ceilEps((ceilingArea / boardArea) * (1 + wastePct / 100));
+      var totalPlaques = basePlaques + cachePlaques;
+
+      var baseCorniere = ceilEps(perimeter / 3.0);
+      var cacheCorniere = hasCache ? ceilEps((o.cacheLen * 3) / 3.0) : 0;
+      var totalCorniere = baseCorniere + cacheCorniere;
+
+      var bestF = pickBestFourrure(L, W, o.spacing, o.direction);
+      var cacheF = hasCache ? pickBestCacheFourrure(o.cacheLen) : null;
+
+      var tigesPerLine = Math.max(2, Math.floor(bestF.span / o.tigeSpacing) + 1);
+      var baseTiges = tigesPerLine * bestF.lines;
+      var cacheTiges = hasCache ? Math.max(2, Math.floor(o.cacheLen / o.tigeSpacing) + 1) : 0;
+      var totalTiges = baseTiges + cacheTiges;
+
+      var totalChevilles = ceilEps(perimeter / 0.40);
+      var totalVis = ceilEps(ceilingArea * 25);
+      var enduitKg = ceilEps(ceilingArea);
+
+      var joints120 = Math.max(0, ceilEps(W / 1.2) - 1) * L;
+      var jointsBoard = Math.max(0, ceilEps(L / boardLen) - 1) * W;
+      var totalBanda = ceilEps(joints120 + jointsBoard + perimeter);
+      var armee = hasCache ? o.cacheLen : 0;
+
+      return {
+        area: ceilingArea, perimeter: perimeter, hasCache: hasCache,
+        cacheArea: cacheArea, basePlaques: basePlaques, cachePlaques: cachePlaques,
+        totalPlaques: totalPlaques, baseCorniere: baseCorniere, cacheCorniere: cacheCorniere,
+        totalCorniere: totalCorniere, bestF: bestF, cacheF: cacheF,
+        tigesPerLine: tigesPerLine, baseTiges: baseTiges, cacheTiges: cacheTiges,
+        totalTiges: totalTiges, totalChevilles: totalChevilles, totalVis: totalVis,
+        enduitKg: enduitKg, joints120: joints120, jointsBoard: jointsBoard,
+        totalBanda: totalBanda, armee: armee, boardLen: boardLen
+      };
+    }
+
+    // الجدار: قواعد أحمد تاع 2026-12-28
+    function calcWall(o) {
+      var L = o.length, H = o.height;
+      var boardLen = o.boardLen || 3;
+      var boardArea = boardLen * 1.2;
+      var sides = o.sides || 1;
+      var wastePct = Math.max(0, o.wastePct || 0);
+      var area = L * H;
+      var perimeter = 2 * (L + H);
+
+      // المونطو: الأساسيين بالبعد المختار، الطرفين داخلين
+      var baseMontants = Math.floor(L / o.spacing) + 1;
+      // مونطو مزدوج في نهاية البلاكة وبداية الأخرى (فاصل عمودي)
+      var seamStep = o.orientation === 'horizontal' ? boardLen : 1.2;
+      var doubleMontants = Math.max(0, ceilEps(L / seamStep) - 1);
+      // تقوية الباب والنافذة: مونطو من كل جهة، والسلعة ما تنقصش من البلاكات
+      var doorMontants = o.hasDoor ? 2 : 0;
+      var windowMontants = o.hasWindow ? 2 : 0;
+      var totalMontants = baseMontants + doubleMontants + doorMontants + windowMontants;
+      var montantPieces = totalMontants * ceilEps(H / o.montantLength);
+
+      // لاراي من فوق ومن تحت + راي فوق الباب وفوق وتحت النافذة
+      var railMetres = 2 * L;
+      if (o.hasDoor) railMetres += o.doorWidth;
+      if (o.hasWindow) railMetres += 2 * o.windowWidth;
+      var railPieces = ceilEps(railMetres / o.railLength);
+
+      var chevilles = o.fixing === 'silicone' ? 0 : ceilEps(railMetres / 0.40);
+      var silicone = o.fixing === 'silicone' ? ceilEps(railMetres / 9) : 0;
+
+      var vis09 = totalMontants * 4;
+      var boardScrews = totalMontants * 10 * sides;
+      var plaques = ceilEps((area * sides / boardArea) * (1 + wastePct / 100));
+      var insulation = o.insulation ? area : 0;
+
+      // البوندا ولوندوي بنفس قاعدة السقف، على أبعاد الجدار والجهات المغطاة
+      var jointsV, jointsH;
+      if (o.orientation === 'horizontal') {
+        jointsV = Math.max(0, ceilEps(L / boardLen) - 1) * H;
+        jointsH = Math.max(0, ceilEps(H / 1.2) - 1) * L;
+      } else {
+        jointsV = Math.max(0, ceilEps(L / 1.2) - 1) * H;
+        jointsH = Math.max(0, ceilEps(H / boardLen) - 1) * L;
+      }
+      var banda = ceilEps((jointsV + jointsH + perimeter) * sides);
+      var enduitKg = ceilEps(area * sides);
+
+      // بوندا عازلة تحت لاراي تاع فوق وتحت
+      var bandeResiliente = 2 * L;
+
+      // بارفوري / بوندا أرمي: باب (جهتين + فوق) + نافذة (محيط) + زيادة المهني
+      var parfouriMetres = Math.max(0, o.parfouriExtra || 0);
+      if (o.hasDoor) parfouriMetres += 2 * o.doorHeight + o.doorWidth;
+      if (o.hasWindow) parfouriMetres += 2 * (o.windowWidth + o.windowHeight);
+      var parfouriPieces = parfouriMetres > 0 ? ceilEps(parfouriMetres / 2.8) : 0;
+
+      return {
+        area: area, perimeter: perimeter, sides: sides, boardLen: boardLen,
+        baseMontants: baseMontants, doubleMontants: doubleMontants,
+        doorMontants: doorMontants, windowMontants: windowMontants,
+        totalMontants: totalMontants, montantPieces: montantPieces,
+        railMetres: railMetres, railPieces: railPieces,
+        chevilles: chevilles, silicone: silicone, vis09: vis09,
+        boardScrews: boardScrews, plaques: plaques, insulation: insulation,
+        jointsV: jointsV, jointsH: jointsH, banda: banda, enduitKg: enduitKg,
+        bandeResiliente: bandeResiliente,
+        parfouriMetres: parfouriMetres, parfouriPieces: parfouriPieces
+      };
+    }
+
+    /* ===== الواجهة ===== */
+
+    var activeTab = 'ceil';
+    var state = { ceil: null, wall: null, prices: [] };
+    var editedValues = { ceil: {}, wall: {} };
+
+    function num(id) {
+      var el = document.getElementById(id);
+      var v = el ? parseFloat(el.value) : NaN;
+      return isNaN(v) ? 0 : v;
+    }
+    function val(id) {
+      var el = document.getElementById(id);
+      return el ? el.value : '';
+    }
+    function checked(id) {
+      var el = document.getElementById(id);
+      return !!(el && el.checked);
+    }
+    function fmt(n) {
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+    function fmtQty(n) {
+      return Number.isInteger(n) ? String(n) : n.toFixed(2);
+    }
+
+    function ceilingRows(r, o) {
+      var dirLabel = o.direction === 'length' ? 'مع الطول' : (o.direction === 'width' ? 'مع العرض' : 'تلقائي: أقل خسارة');
+      var rows = [
+        { key: 'area', label: 'المساحة الإجمالية', note: r.hasCache ? ('سقف فقط (كاش مستقل ' + o.cacheLen.toFixed(2) + ' م)') : 'مساحة السقف فقط', value: Number(r.area.toFixed(2)), unit: 'م²', editable: false },
+        { key: 'plaques', label: 'البلاكات (plaques) (120×' + Math.round(r.boardLen * 100) + ' سم)', note: r.cachePlaques > 0 ? ('سقف ' + r.basePlaques + ' + كاش ' + r.cachePlaques + ' (مساحة الكاش ' + r.cacheArea.toFixed(2) + ' م²)') : 'للسقف فقط', value: r.totalPlaques, unit: 'بلاكة', cls: 'amber' },
+        { key: 'corniere', label: 'الكورنيار (cornière) (3 متر)', note: r.hasCache ? ('سقف ' + r.baseCorniere + ' + كاش ' + r.cacheCorniere) : ('محيط ' + r.perimeter.toFixed(1) + ' م'), value: r.totalCorniere, unit: 'حبة', cls: 'amber' },
+        { key: 'fourrure', label: 'الفورير (fourrure)', note: breakdownText(fourrureBreakdown(r.bestF, r.cacheF)) + ' | ' + dirLabel + ' | ' + r.bestF.lines + ' خطوط' + (r.bestF.isJoined ? ' (توصيل)' : ''), value: r.bestF.totalBars + (r.hasCache ? r.cacheF.count : 0), unit: 'حبة', cls: 'sky' },
+        { key: 'tiges', label: 'التيج (tige)', note: r.hasCache ? ('سقف ' + r.baseTiges + ' + كاش ' + r.cacheTiges + ' (كل ' + o.tigeCm + ' سم)') : ('كل ' + o.tigeCm + ' سم (' + r.tigesPerLine + ' تيج / خط)'), value: r.totalTiges, unit: 'حبة' },
+        { key: 'acc', label: 'الأكسيسوار (accessoires) (بابيو / شوفي ليطو / باسكيل)', note: '', value: r.totalTiges, unit: 'حبة', cls: 'sky' },
+        { key: 'cheville', label: 'الشوفي فراب (cheville à frappe)', note: '', value: r.totalChevilles, unit: 'حبة', cls: 'sky' },
+        { key: 'vis', label: 'les vis / البراغي', note: '', value: r.totalVis, unit: 'برغي', cls: 'amber' },
+        { key: 'enduit', label: 'لوندوي (enduit)', note: '', value: r.enduitKg, unit: 'كلغ' },
+        { key: 'banda', label: 'البوندا (bande)', note: 'فواصل 120: ' + r.joints120.toFixed(1) + 'م | ' + Math.round(r.boardLen * 100) + ': ' + r.jointsBoard.toFixed(1) + 'م | محيط: ' + r.perimeter.toFixed(1) + 'م', value: r.totalBanda, unit: 'م', cls: 'amber' },
+        o.cornerType === 'bande'
+          ? { key: 'armee', label: 'بوندا أرمي (bande armée)', note: r.hasCache ? ('بنفس طول الكاش ريدو (' + o.cacheLen.toFixed(2) + ' م)') : '', value: Number(r.armee.toFixed(2)), unit: 'م', cls: 'purple' }
+          : { key: 'armee', label: 'بارفوري (parfouri)', note: r.hasCache ? ('بنفس طول الكاش ريدو (' + o.cacheLen.toFixed(2) + ' م)') : '', value: r.armee > 0 ? ceilEps(r.armee / 2.8) : 0, unit: 'قطعة', cls: 'purple' }
+      ];
+      return rows;
+    }
+
+    function wallRows(r, o) {
+      var montantNote = 'أساسيين ' + r.baseMontants + ' + مزدوج في فاصل البلاكات ' + r.doubleMontants +
+        (r.doorMontants ? ' + تقوية باب ' + r.doorMontants : '') +
+        (r.windowMontants ? ' + تقوية نافذة ' + r.windowMontants : '');
+      var rows = [
+        { key: 'area', label: 'مساحة الجدار', note: o.length.toFixed(2) + ' × ' + o.height.toFixed(2) + ' م، ' + (r.sides === 2 ? 'زوج جهات' : 'جهة وحدة'), value: Number(r.area.toFixed(2)), unit: 'م²', editable: false },
+        { key: 'plaques', label: 'البلاكات (plaques) (120×' + Math.round(r.boardLen * 100) + ' سم، ' + (o.orientation === 'horizontal' ? 'راقدة' : 'واقفة') + ')', note: 'الباب والنافذة ما ينقصوش من الحساب', value: r.plaques, unit: 'بلاكة', cls: 'amber' },
+        { key: 'rail', label: 'لاراي (rail) (' + o.railLength + ' متر)', note: 'فوق وتحت' + (o.hasDoor ? ' + فوق الباب' : '') + (o.hasWindow ? ' + فوق وتحت النافذة' : '') + ' = ' + r.railMetres.toFixed(2) + ' م', value: r.railPieces, unit: 'حبة', cls: 'sky' },
+        { key: 'montant', label: 'المونطو (montant) (' + o.montantLength + ' متر)', note: montantNote + ' = ' + r.totalMontants + ' مونطو', value: r.montantPieces, unit: 'حبة', cls: 'sky' }
+      ];
+      if (o.fixing === 'silicone') {
+        rows.push({ key: 'silicone', label: 'سيليكون كول', note: 'وحدة لكل 9 متر راي (3 راي تاع 3 متر)', value: r.silicone, unit: 'حبة', cls: 'sky' });
+      } else {
+        rows.push({ key: 'cheville', label: 'الشوفي فراب (cheville à frappe)', note: '', value: r.chevilles, unit: 'حبة', cls: 'sky' });
+      }
+      rows.push({ key: 'vis09', label: 'فيس 0.9 (vis 0.9)', note: '4 في كل مونطو (2 تحت من الجهتين + 2 فوق)', value: r.vis09, unit: 'برغي', cls: 'amber' });
+      rows.push({ key: 'boardScrews', label: 'les vis / البراغي', note: '', value: r.boardScrews, unit: 'برغي', cls: 'amber' });
+      if (o.insulation) {
+        rows.push({ key: 'insulation', label: 'عازل (isolant)', note: '', value: Number(r.insulation.toFixed(2)), unit: 'م²' });
+      }
+      rows.push({ key: 'banda', label: 'البوندا (bande)', note: 'فواصل عمودية ' + r.jointsV.toFixed(1) + 'م | أفقية ' + r.jointsH.toFixed(1) + 'م | محيط ' + r.perimeter.toFixed(1) + 'م' + (r.sides === 2 ? ' × زوج جهات' : ''), value: r.banda, unit: 'م', cls: 'amber' });
+      rows.push({ key: 'enduit', label: 'لوندوي (enduit)', note: '', value: r.enduitKg, unit: 'كلغ' });
+      rows.push({ key: 'resiliente', label: 'بوندا ريزيليونت (bande résiliente) تحت لاراي (rail)', note: 'طول لاراي تاع فوق وتحت', value: Number(r.bandeResiliente.toFixed(2)), unit: 'م', cls: 'sky' });
+      if (o.cornerType === 'bande') {
+        rows.push({ key: 'parfouri', label: 'بوندا أرمي (bande armée)', note: 'باب ونافذة أوتوماتيكي + زوايا خارجية', value: Number(r.parfouriMetres.toFixed(2)), unit: 'م', cls: 'purple' });
+      } else {
+        rows.push({ key: 'parfouri', label: 'بارفوري (parfouri)', note: 'المجموع ' + r.parfouriMetres.toFixed(2) + ' م: باب ونافذة أوتوماتيكي + زوايا خارجية', value: r.parfouriPieces, unit: 'قطعة', cls: 'purple' });
+      }
+      return rows;
+    }
+
+    function escHtml(t) {
+      return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    // الأرقام تتعرض من اليسار لليمين داخل النص العربي باش ما تتقلبش (22 000 ماشي 000 22)
+    function ltrNums(t) {
+      return escHtml(t).replace(/[0-9][0-9 .×/]*/g, function (m) {
+        return '<span class="ltr">' + m.trim() + '</span>' + (m.endsWith(' ') ? ' ' : '');
+      });
+    }
+
+    function renderRows(rows, section) {
+      var box = document.getElementById('resultsBox');
+      box.innerHTML = '';
+      rows.forEach(function (row) {
+        var div = document.createElement('div');
+        div.className = 'res';
+        var lbl = document.createElement('span');
+        lbl.className = 'res-lbl';
+        lbl.innerHTML = ltrNums(row.label);
+        if (row.note) {
+          var note = document.createElement('span');
+          note.className = 'sub-note';
+          note.innerHTML = ltrNums(row.note);
+          lbl.appendChild(note);
+        }
+        div.appendChild(lbl);
+        if (row.editable === false) {
+          var v = document.createElement('span');
+          v.className = 'res-val';
+          v.innerHTML = '<span class="ltr">' + fmtQty(row.value) + '</span> ' + escHtml(row.unit);
+          div.appendChild(v);
+        } else {
+          var wrap = document.createElement('span');
+          wrap.className = 'res-edit';
+          var input = document.createElement('input');
+          input.type = 'number';
+          input.step = 'any';
+          input.min = '0';
+          input.value = row.value;
+          input.setAttribute('aria-label', row.label);
+          if (editedValues[section][row.key] !== undefined) {
+            row.value = editedValues[section][row.key];
+            input.value = row.value;
+          }
+          input.addEventListener('input', function () {
+            var parsed = parseFloat(input.value);
+            row.value = isNaN(parsed) ? 0 : parsed;
+            editedValues[section][row.key] = row.value;
+            updateShare();
+          });
+          var unit = document.createElement('span');
+          unit.className = 'unit';
+          unit.textContent = row.unit;
+          wrap.appendChild(input);
+          wrap.appendChild(unit);
+          div.appendChild(wrap);
+        }
+        box.appendChild(div);
+      });
+      state[section] = rows;
+    }
+
+    function readCeiling() {
+      var tigeCm = num('tigeSpacing') || 80;
+      if (tigeCm < 60) tigeCm = 60;
+      if (tigeCm > 110) tigeCm = 110;
+      return {
+        length: num('length'), width: num('width'),
+        spacing: parseFloat(val('spacing')) || 0.6,
+        tigeCm: tigeCm, tigeSpacing: tigeCm / 100,
+        direction: val('fourrureDirection'),
+        boardLen: parseFloat(val('ceilBoard')) || 3,
+        boardType: val('ceilBoardType'),
+        wastePct: Math.min(50, Math.max(0, num('ceilWaste'))),
+        cacheLen: Math.max(0, num('cacheLen')),
+        cacheHeight: Math.max(0, num('cacheHeight')) / 100,
+        cacheWidth: Math.max(0, num('cacheWidth')) / 100,
+        cornerType: val('ceilCornerType')
+      };
+    }
+
+    function readWall() {
+      return {
+        length: num('wallLength'), height: num('wallHeight'),
+        spacing: parseFloat(val('montantSpacing')) || 0.6,
+        sides: parseInt(val('wallSides'), 10) || 1,
+        orientation: val('wallOrientation'),
+        boardLen: parseFloat(val('wallBoard')) || 3,
+        boardType: val('wallBoardType'),
+        wastePct: Math.min(50, Math.max(0, num('wallWaste'))),
+        insulation: checked('wallInsulation'),
+        railLength: parseFloat(val('railLength')) || 3,
+        montantLength: parseFloat(val('montantLength')) || 3,
+        fixing: val('railFixing'),
+        hasDoor: checked('hasDoor'),
+        doorWidth: Math.max(0, num('doorWidth')),
+        doorHeight: Math.max(0, num('doorHeight')),
+        hasWindow: checked('hasWindow'),
+        windowWidth: Math.max(0, num('windowWidth')),
+        windowHeight: Math.max(0, num('windowHeight')),
+        parfouriExtra: Math.max(0, num('parfouriExtra')),
+        cornerType: val('wallCornerType')
+      };
+    }
+
+    function markInvalid(ids) {
+      document.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
+      ids.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('invalid');
+      });
+    }
+    function updateBoardTypeVisibility() {
+      var ceil24 = parseFloat(val('ceilBoard')) === 2.4;
+      var wall24 = parseFloat(val('wallBoard')) === 2.4;
+      document.getElementById('ceilBoardTypeWrap').classList.toggle('hidden', ceil24);
+      document.getElementById('wallBoardTypeWrap').classList.toggle('hidden', wall24);
+      document.getElementById('ceilBoardThickWrap').classList.toggle('hidden', ceil24);
+      document.getElementById('wallBoardThickWrap').classList.toggle('hidden', wall24);
+    }
+
     function calculate() {
       var errBox = document.getElementById('errBox');
       try {
-        var L = parseFloat(document.getElementById('length').value) || 0;
-        var W = parseFloat(document.getElementById('width').value) || 0;
-        var spacing = parseFloat(document.getElementById('spacing').value) || 0.6;
+        var co = readCeiling();
+        var wo = readWall();
+        updateBoardTypeVisibility();
+        var ceilInvalid = [];
+        if (!(co.length > 0)) ceilInvalid.push('length');
+        if (!(co.width > 0)) ceilInvalid.push('width');
+        if (co.cacheLen > 0 && co.length > 0 && co.width > 0 && co.cacheLen > Math.max(co.length, co.width)) ceilInvalid.push('cacheLen');
+        if (num('cacheHeight') < 0) ceilInvalid.push('cacheHeight');
+        if (num('cacheWidth') < 0) ceilInvalid.push('cacheWidth');
+        var wallInvalid = [];
+        if (!(wo.length > 0)) wallInvalid.push('wallLength');
+        if (!(wo.height > 0)) wallInvalid.push('wallHeight');
+        if (wo.hasDoor && wo.length > 0 && wo.doorWidth > wo.length) wallInvalid.push('doorWidth');
+        if (wo.hasDoor && wo.height > 0 && wo.doorHeight > wo.height) wallInvalid.push('doorHeight');
+        if (wo.hasWindow && wo.length > 0 && wo.windowWidth > wo.length) wallInvalid.push('windowWidth');
+        if (wo.hasWindow && wo.height > 0 && wo.windowHeight > wo.height) wallInvalid.push('windowHeight');
+        var ceilOk = ceilInvalid.length === 0;
+        var wallOk = wallInvalid.length === 0;
+        markInvalid(activeTab === 'ceil' ? ceilInvalid : wallInvalid);
 
-        var tigeCm = parseFloat(document.getElementById('tigeSpacing').value) || 80;
-        if (tigeCm < 60) tigeCm = 60;
-        if (tigeCm > 110) tigeCm = 110;
-        var tigeSpacing = tigeCm / 100;
-
-        var cacheLen = Math.max(0, parseFloat(document.getElementById('cacheLen').value) || 0);
-        var hasCache = cacheLen > 0;
-
-        // الحماية من القيم الغالطة: الطول والعرض لازم يكونوا أكبر من صفر
-        if (!(L > 0) || !(W > 0)) {
-          if (errBox) {
-            errBox.textContent = 'دخّل الطول والعرض بقيم أكبر من صفر';
-            errBox.style.display = 'block';
-          }
-          ['areaOut', 'plaqueOut', 'corniereOut', 'fourrureOut', 'tigesOut', 'accOut', 'chevilleOut', 'visOut', 'enduitOut', 'bandaOut', 'armeeOut'].forEach(function (id) {
-            document.getElementById(id).textContent = '0';
-          });
-          ['areaNote', 'plaqueNote', 'corniereNote', 'fourrureNote', 'tigesNote', 'bandaNote', 'armeeNote'].forEach(function (id) {
-            document.getElementById(id).textContent = '';
-          });
-          return;
-        }
-
-        var ceilingArea = L * W;
-        var perimeter = 2 * (L + W);
-
-        // بلاكات الكاش ريدو: الوجه (الطول × الارتفاع) + القاع (الطول × العرض)
-        var cacheHeight = Math.max(0, parseFloat(document.getElementById('cacheHeight').value) || 0) / 100;
-        var cacheWidth = Math.max(0, parseFloat(document.getElementById('cacheWidth').value) || 0) / 100;
-        var cacheArea = hasCache ? cacheLen * (cacheHeight + cacheWidth) : 0;
-        var cachePlaques = cacheArea > 0 ? Math.ceil(cacheArea / 3.6) : 0;
-
-        var basePlaques = Math.ceil(ceilingArea / 3.6);
-        var totalPlaques = basePlaques + cachePlaques;
-        var baseCorniere = Math.ceil(perimeter / 3.0);
-        var cacheCorniere = hasCache ? Math.ceil((cacheLen * 3) / 3.0) : 0;
-        var totalCorniere = baseCorniere + cacheCorniere;
-
-        var direction = document.getElementById('fourrureDirection').value;
-        var bestF = pickBestFourrure(L, W, spacing, direction);
-        var fourrureLines = bestF.lines;
-
-        // فورير الكاش ريدو: الأقرب لطول الكاش والأقل خسارة
-        var cacheF = hasCache ? pickBestCacheFourrure(cacheLen) : null;
-
-        var tigesPerLine = Math.max(2, Math.floor(bestF.span / tigeSpacing) + 1);
-        var baseTiges = tigesPerLine * fourrureLines;
-        var cacheTiges = hasCache ? Math.max(2, Math.floor(cacheLen / tigeSpacing) + 1) : 0;
-        var totalTiges = baseTiges + cacheTiges;
-
-        var totalChevilles = Math.ceil(perimeter / 0.40);
-        var totalVis = Math.ceil(ceilingArea * 25);
-        var enduitKg = Math.ceil(ceilingArea);
-
-        var joints120 = Math.max(0, Math.ceil(W / 1.2) - 1) * L;
-        var joints300 = Math.max(0, Math.ceil(L / 3.0) - 1) * W;
-        var totalBandaCeil = Math.ceil(joints120 + joints300 + perimeter);
-
-        document.getElementById('areaOut').textContent = ceilingArea.toFixed(2) + ' م²';
-        document.getElementById('areaNote').textContent =
-          hasCache ? ('سقف فقط (كاش مستقل ' + cacheLen.toFixed(2) + ' م)') : 'مساحة السقف فقط';
-
-        document.getElementById('plaqueOut').textContent = totalPlaques + ' بلاكة';
-        document.getElementById('plaqueNote').textContent =
-          cachePlaques > 0 ? ('سقف ' + basePlaques + ' + كاش ' + cachePlaques + ' (مساحة الكاش ' + cacheArea.toFixed(2) + ' م²)') : 'للسقف فقط';
-
-        document.getElementById('corniereOut').textContent = totalCorniere + ' حبة';
-        document.getElementById('corniereNote').textContent =
-          hasCache ? ('سقف ' + baseCorniere + ' + كاش ' + cacheCorniere) : ('محيط ' + perimeter.toFixed(1) + ' م');
-
-        document.getElementById('fourrureOut').textContent =
-          bestF.totalBars + ' × ' + bestF.size.toFixed(2) + 'م' +
-          (hasCache ? (' + ' + cacheF.count + '×' + cacheF.size.toFixed(2) + 'م') : '');
-        var directionLabel = direction === 'length' ? 'مع الطول' : (direction === 'width' ? 'مع العرض' : 'تلقائي: أقل خسارة');
-        document.getElementById('fourrureNote').textContent =
-          directionLabel + ' | ' + fourrureLines + ' خطوط' + (bestF.isJoined ? (' (توصيل ' + bestF.piecesPerLine + ' شيت/خط)') : ' (بدون توصيل)') +
-          ' (خسارة: ' + bestF.waste.toFixed(2) + 'م)' +
-          (hasCache ? (' | كاش: ' + cacheF.count + '×' + cacheF.size.toFixed(2) + 'م (خسارة ' + cacheF.waste.toFixed(2) + 'م)') : '');
-
-        document.getElementById('tigesOut').textContent = totalTiges + ' حبة';
-        document.getElementById('tigesNote').textContent =
-          hasCache ? ('سقف ' + baseTiges + ' + كاش ' + cacheTiges + ' (كل ' + tigeCm + ' سم)') : ('كل ' + tigeCm + ' سم (' + tigesPerLine + ' تيج / خط)');
-
-        document.getElementById('accOut').textContent = totalTiges + ' حبة';
-        document.getElementById('chevilleOut').textContent = totalChevilles + ' حبة';
-        document.getElementById('visOut').textContent = totalVis + ' برغي';
-        document.getElementById('enduitOut').textContent = enduitKg + ' كلغ';
-
-        document.getElementById('bandaOut').textContent = totalBandaCeil + ' م';
-        document.getElementById('bandaNote').textContent =
-          'فواصل 120: ' + joints120.toFixed(1) + 'م | 300: ' + joints300.toFixed(1) + 'م | محيط: ' + perimeter.toFixed(1) + 'م';
-
-        document.getElementById('armeeOut').textContent =
-          hasCache ? (cacheLen.toFixed(2) + ' م') : '0 م (بدون كاش)';
-        document.getElementById('armeeNote').textContent =
-          hasCache ? ('بنفس طول الكاش ريدو (' + cacheLen.toFixed(2) + ' م)') : 'حساب مستقل للكاش ريدو';
-
-        if (errBox) errBox.style.display = 'none';
-      } catch (e) {
-        if (errBox) {
-          errBox.textContent = 'خطأ في الحساب: ' + e.message;
+        if (activeTab === 'ceil' && !ceilOk) {
+          errBox.textContent = ceilInvalid.indexOf('cacheLen') !== -1
+            ? 'رد بالك: طول كاش ريدو أكبر من السقف، صحح القياس'
+            : 'دخّل الطول والعرض بقيم أكبر من صفر';
           errBox.style.display = 'block';
+          document.getElementById('resultsBox').innerHTML = '';
+          state.ceil = null;
+        } else if (activeTab === 'wall' && !wallOk) {
+          errBox.textContent = (wallInvalid.indexOf('wallLength') !== -1 || wallInvalid.indexOf('wallHeight') !== -1)
+            ? 'دخّل طول الجدار وارتفاعو بقيم أكبر من صفر'
+            : 'رد بالك: قياس الباب ولا النافذة أكبر من الجدار، صحح القياسات';
+          errBox.style.display = 'block';
+          document.getElementById('resultsBox').innerHTML = '';
+          state.wall = null;
+        } else {
+          errBox.style.display = 'none';
+          if (activeTab === 'ceil') {
+            renderRows(ceilingRows(calcCeiling(co), co), 'ceil');
+          } else {
+            renderRows(wallRows(calcWall(wo), wo), 'wall');
+          }
         }
+
+        // السومة: المهني يتحكم في الأسعار، ما تبان حتى يدخل سعر
+        var prices = [];
+        if (laborUnlocked() && ceilOk) {
+          var cr = calcCeiling(co);
+          var pSimple = Math.max(0, num('priceCeilSimple'));
+          var pCache = Math.max(0, num('priceCache'));
+          if (pSimple > 0) prices.push({ label: 'سقف سامبل (' + cr.area.toFixed(2) + ' م² × ' + fmt(pSimple) + ' دج)', total: cr.area * pSimple });
+          if (pCache > 0 && co.cacheLen > 0) prices.push({ label: 'كاش ريدو (' + co.cacheLen.toFixed(2) + ' م طولي × ' + fmt(pCache) + ' دج)', total: co.cacheLen * pCache });
+        }
+        if (laborUnlocked() && wallOk) {
+          var wr = calcWall(wo);
+          var pWall = Math.max(0, num('priceWallSimple'));
+          var pDecor = Math.max(0, num('priceDecor'));
+          var decorLen = Math.max(0, num('decorLength'));
+          if (pWall > 0) prices.push({ label: 'جدار سامبل (' + wr.area.toFixed(2) + ' م² × ' + fmt(pWall) + ' دج)', total: wr.area * pWall });
+          if (pDecor > 0 && decorLen > 0) prices.push({ label: 'ديكور لينيار (' + decorLen.toFixed(2) + ' م طولي × ' + fmt(pDecor) + ' دج)', total: decorLen * pDecor });
+        }
+        state.prices = prices;
+        renderPrices();
+        updateShare();
+      } catch (e) {
+        errBox.textContent = 'خطأ في الحساب: ' + e.message;
+        errBox.style.display = 'block';
       }
     }
 
-    ['length', 'width', 'spacing', 'tigeSpacing', 'cacheLen', 'cacheHeight', 'cacheWidth', 'fourrureDirection'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) {
-        el.addEventListener('input', calculate);
-        el.addEventListener('change', calculate);
+    function renderPrices() {
+      var box = document.getElementById('priceBox');
+      if (!state.prices.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      var grand = 0;
+      var html = '';
+      state.prices.forEach(function (p) {
+        grand += p.total;
+        html += '<div class="price-line"><span>' + ltrNums(p.label) + '</span><span><span class="ltr">' + fmt(p.total) + '</span> دج</span></div>';
+      });
+      html += '<div class="price-line total"><span>المجموع</span><span><span class="ltr">' + fmt(grand) + '</span> دج</span></div>';
+      box.innerHTML = html;
+      box.style.display = 'block';
+    }
+
+    function shareText() {
+      var lines = ['Nenou Art Deco — حاسبة سلعة البلاكوبلاتر — ' + (activeTab === 'ceil' ? 'السقف' : 'الجدار'), ''];
+      var rows = state[activeTab];
+      if (rows) {
+        rows.forEach(function (row) {
+          lines.push('• ' + row.label + ': ' + fmtQty(row.value) + ' ' + row.unit + (row.key === 'fourrure' && row.note ? ' (' + row.note.split(' | ')[0] + ')' : ''));
+          if (row.key === 'plaques') {
+            var boardLen = activeTab === 'ceil' ? parseFloat(val('ceilBoard')) : parseFloat(val('wallBoard'));
+            if (boardLen !== 2.4) {
+              lines.push('• نوع البلاكة: ' + (activeTab === 'ceil' ? val('ceilBoardType') : val('wallBoardType')));
+              lines.push('• سمك البلاكة: ' + (activeTab === 'ceil' ? val('ceilBoardThick') : val('wallBoardThick')));
+            }
+          }
+        });
+      }
+      if (state.prices.length) {
+        var grand = 0;
+        state.prices.forEach(function (p) {
+          grand += p.total;
+          lines.push('• سعر العمل — ' + p.label + ' = ' + fmt(p.total) + ' دج');
+        });
+        lines.push('• المجموع: ' + fmt(grand) + ' دج');
+      }
+      lines.push('');
+      lines.push('Instagram: @nenou_art_deco | TikTok: @nenou.art.deco');
+      return lines.join('\n');
+    }
+
+    function updateShare() {
+      var wa = document.getElementById('shareWa');
+      wa.href = 'https://wa.me/?text=' + encodeURIComponent(shareText());
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tabCeil').classList.toggle('active', tab === 'ceil');
+      document.getElementById('tabWall').classList.toggle('active', tab === 'wall');
+      document.getElementById('secCeil').classList.toggle('hidden', tab !== 'ceil');
+      document.getElementById('secWall').classList.toggle('hidden', tab !== 'wall');
+      calculate();
+    }
+
+    /* ===== الكود اليومي لسعر العمل =====
+       الكود = 4 أرقام من تاريخ اليوم (Africa/Algiers) بصيغة YYYYMMDD + 'nenou-art-deco'
+       بهاش djb2: h=5381; لكل حرف h=((h<<5)+h+code)>>>0; الكود = h%10000 بأربعة أرقام.
+       ملاحظة: الكود في جهة المستعمل، اللي يعرف يقرا الكود يقدر يستخرجو؛ الهدف النمو والمتابعة. */
+    function algiersDateStr() {
+      var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      var y = '', m = '', d = '';
+      parts.forEach(function (part) {
+        if (part.type === 'year') y = part.value;
+        if (part.type === 'month') m = part.value;
+        if (part.type === 'day') d = part.value;
+      });
+      return y + m + d;
+    }
+    function dailyCodeFor(dateStr) {
+      var str = dateStr + 'nenou-art-deco';
+      var h = 5381;
+      for (var i = 0; i < str.length; i++) {
+        h = (((h << 5) + h) + str.charCodeAt(i)) >>> 0;
+      }
+      return String(h % 10000).padStart(4, '0');
+    }
+    function laborUnlocked() {
+      try { return localStorage.getItem('nenou-labor-unlock') === algiersDateStr(); }
+      catch (e) { return false; }
+    }
+    function refreshLaborGate() {
+      var unlocked = laborUnlocked();
+      document.getElementById('lockGate').classList.toggle('hidden', unlocked);
+      document.getElementById('laborFields').classList.toggle('hidden', !unlocked);
+    }
+    document.getElementById('unlockBtn').addEventListener('click', function () {
+      var entered = document.getElementById('dailyCode').value.trim();
+      var msg = document.getElementById('lockMsg');
+      if (entered === dailyCodeFor(algiersDateStr())) {
+        try { localStorage.setItem('nenou-labor-unlock', algiersDateStr()); } catch (e) {}
+        msg.style.display = 'none';
+        refreshLaborGate();
+        calculate();
+      } else {
+        msg.textContent = 'الكود ماشي صحيح، شوف ستوري اليوم وعاود جرّب.';
+        msg.style.display = 'block';
       }
     });
+    document.getElementById('dailyCode').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') document.getElementById('unlockBtn').click();
+    });
+
+    /* ===== حفظ القياسات والأسعار في التيليفون ===== */
+    var SAVE_KEY = 'nenou-calc-inputs-v1';
+    function saveInputs() {
+      var data = {};
+      document.querySelectorAll('input, select').forEach(function (el) {
+        if (!el.id || el.id === 'dailyCode') return;
+        data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+      });
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+    function restoreInputs() {
+      try {
+        var data = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+        Object.keys(data).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          if (el.type === 'checkbox') el.checked = !!data[id];
+          else el.value = data[id];
+        });
+      } catch (e) {}
+    }
+
+    /* ===== تصويرة النتيجة باللوغو ===== */
+    function downloadResultImage() {
+      var rows = state[activeTab] || [];
+      var W = 900;
+      var rowH = 58;
+      var thickVal = (parseFloat(activeTab === 'ceil' ? val('ceilBoard') : val('wallBoard')) !== 2.4)
+        ? (activeTab === 'ceil' ? val('ceilBoardThick') : val('wallBoardThick')) : null;
+      var H = 210 + rows.length * rowH + (thickVal ? rowH : 0) + (state.prices.length ? 60 + state.prices.length * 44 : 0) + 90;
+      var canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext('2d');
+      function draw(logo) {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(245,185,66,.6)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(14, 14, W - 28, H - 28);
+        // watermark مضبب
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(-0.5);
+        ctx.fillStyle = 'rgba(245,185,66,.07)';
+        ctx.font = '900 54px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        for (var wy = -H; wy < H; wy += 190) {
+          ctx.fillText('Nenou Art Deco', 0, wy);
+          ctx.font = '700 34px system-ui, sans-serif';
+          ctx.fillText('@nenou_art_deco', 0, wy + 48);
+          ctx.font = '900 54px system-ui, sans-serif';
+        }
+        ctx.restore();
+        if (logo) ctx.drawImage(logo, W / 2 - 55, 34, 110, 110);
+        ctx.fillStyle = '#f5b942';
+        ctx.font = '900 34px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('NENOU ART DECO', W / 2, logo ? 182 : 80);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 28px system-ui, sans-serif';
+        ctx.fillText(activeTab === 'ceil' ? 'سلعة السقف' : 'سلعة الجدار', W / 2, logo ? 222 : 122);
+        var y = logo ? 268 : 168;
+        rows.forEach(function (row) {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '700 25px system-ui, sans-serif';
+          ctx.fillText(row.label, W - 48, y);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#22c55e';
+          ctx.font = '900 27px system-ui, sans-serif';
+          ctx.fillText(fmtQty(row.value) + ' ' + row.unit, 48, y);
+          y += rowH;
+        });
+        if (thickVal) {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '700 25px system-ui, sans-serif';
+          ctx.fillText('سمك البلاكة', W - 48, y);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#22c55e';
+          ctx.font = '900 27px system-ui, sans-serif';
+          ctx.fillText(thickVal, 48, y);
+          y += rowH;
+        }
+        if (state.prices.length) {
+          var grand = 0;
+          y += 14;
+          state.prices.forEach(function (pr) {
+            grand += pr.total;
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '700 24px system-ui, sans-serif';
+            ctx.fillText(pr.label, W - 48, y);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#22c55e';
+            ctx.font = '900 26px system-ui, sans-serif';
+            ctx.fillText(fmt(pr.total) + ' دج', 48, y);
+            y += 44;
+          });
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#f5b942';
+          ctx.font = '900 30px system-ui, sans-serif';
+          ctx.fillText('المجموع', W - 48, y + 8);
+          ctx.textAlign = 'left';
+          ctx.fillText(fmt(grand) + ' دج', 48, y + 8);
+          y += 60;
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 22px system-ui, sans-serif';
+        ctx.fillText('TikTok @nenou.art.deco | Instagram @nenou_art_deco', W / 2, H - 42);
+        canvas.toBlob(function (blob) {
+          if (!blob) return;
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = activeTab === 'ceil' ? 'nenou-plafond.png' : 'nenou-mur.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        }, 'image/png');
+      }
+      var img = new Image();
+      img.onload = function () { draw(img); };
+      img.onerror = function () { draw(null); };
+      img.src = 'icon-512.png';
+    }
+    document.getElementById('imgBtn').addEventListener('click', downloadResultImage);
+
+    document.getElementById('tabCeil').addEventListener('click', function () { switchTab('ceil'); });
+    document.getElementById('tabWall').addEventListener('click', function () { switchTab('wall'); });
     document.getElementById('calcBtn').addEventListener('click', calculate);
-    document.addEventListener('DOMContentLoaded', calculate);
+    document.getElementById('copyBtn').addEventListener('click', function () {
+      var text = shareText();
+      var btn = this;
+      function done() {
+        btn.textContent = 'تنسخت ✓';
+        setTimeout(function () { btn.textContent = 'انسخ النتيجة'; }, 2000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    });
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    var priceIds = ['priceCeilSimple', 'priceCache', 'priceWallSimple', 'priceDecor', 'decorLength'];
+    document.querySelectorAll('input, select').forEach(function (el) {
+      function onChange() {
+        // تبديل قياس يرجع النتيجة للحساب، تبديل سومة يخلي تعديلات المهني
+        if (priceIds.indexOf(el.id) === -1) editedValues[activeTab] = {};
+        saveInputs();
+        calculate();
+      }
+      el.addEventListener('input', onChange);
+      el.addEventListener('change', onChange);
+    });
+    var DEFAULTS = {};
+    document.querySelectorAll('input, select').forEach(function (el) {
+      if (el.id) DEFAULTS[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    document.getElementById('resetBtn').addEventListener('click', function () {
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      Object.keys(DEFAULTS).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = !!DEFAULTS[id];
+        else el.value = DEFAULTS[id];
+      });
+      editedValues = { ceil: {}, wall: {} };
+      calculate();
+    });
+    restoreInputs();
+    refreshLaborGate();
     calculate();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/nenou-art-deco/sw.js', {
-          scope: '/nenou-art-deco/'
-        }).catch(function () {});
+        navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
       });
     }
   </script>
